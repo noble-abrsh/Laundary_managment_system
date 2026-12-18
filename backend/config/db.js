@@ -22,5 +22,20 @@ const pool = new Pool({
 pool.on('error', (err) => {
     console.error('Unexpected PostgreSQL pool error:', err);
 });
+pool.query(`
+    SELECT
+        current_database() AS database,
+        current_schema() AS schema,
+        current_user AS username,
+        current_setting('search_path') AS search_path,
+        to_regclass('public.customers') AS customers_table,
+        to_regclass('public.orders') AS orders_table
+`)
+.then(result => {
+    console.log('DATABASE DIAGNOSTIC:', result.rows[0]);
+})
+.catch(err => {
+    console.error('DATABASE DIAGNOSTIC ERROR:', err.message);
+});
 
 module.exports = pool;
