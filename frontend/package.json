@@ -1,0 +1,27 @@
+{
+  "name": "laundry-management-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web"
+  },
+  "dependencies": {
+    "@react-navigation/bottom-tabs": "latest",
+    "@react-navigation/native": "latest",
+    "@react-navigation/native-stack": "latest",
+    "axios": "latest",
+    "expo": "latest",
+    "expo-splash-screen": "~58.0.15",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "latest",
+    "react-native-screens": "latest"
+  },
+  "devDependencies": {
+    "babel-preset-expo": "latest"
+  }
+}
