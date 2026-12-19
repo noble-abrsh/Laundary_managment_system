@@ -13,16 +13,15 @@ const ORDER_COLUMNS = `
     status,
     created_at AS order_date
 `;
-
 const ORDER_WITH_CUSTOMER_SELECT = `
     SELECT
-        o.id,
+        o.id AS order_id,
         o.customer_id,
-        o.service,
+        o.service AS description,
         o.quantity,
-        o.price,
+        o.price AS total_price,
         o.status,
-        o.created_at,
+        o.created_at AS order_date,
         c.fullname AS customer_name,
         c.phone AS customer_phone,
         c.address AS customer_address

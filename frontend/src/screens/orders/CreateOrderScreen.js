@@ -102,14 +102,22 @@ export default function CreateOrderScreen({
     setError(null);
     setSuccess(null);
 
-    const payload = {
-      customer_id: selectedCustomer.customer_id,
-      description: description.trim(),
-      quantity: Number(quantity),
-      total_price: Number(totalPrice),
-      order_date: `${orderDate}T00:00:00.000Z`,
-    };
+    const customerId =
+  selectedCustomer.id ?? selectedCustomer.customer_id;
 
+if (!Number.isInteger(Number(customerId)) || Number(customerId) <= 0) {
+  setError('Invalid customer ID. Please select the customer again.');
+  setSubmitting(false);
+  return;
+}
+
+const payload = {
+  customer_id: Number(customerId),
+  description: description.trim(),
+  quantity: Number(quantity),
+  total_price: Number(totalPrice),
+  order_date: `${orderDate}T00:00:00.000Z`,
+};
     try {
       const response = await createOrder(payload);
       const createdOrder = response.data;

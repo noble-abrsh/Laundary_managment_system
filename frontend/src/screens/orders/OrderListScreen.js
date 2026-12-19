@@ -41,6 +41,8 @@ export default function OrderListScreen({
     refresh,
   } = useOrders();
 
+  
+console.log('ORDERS FROM API:', JSON.stringify(orders, null, 2));
   useFocusEffect(
     useCallback(() => {
       load();
@@ -131,8 +133,8 @@ export default function OrderListScreen({
           {orders.length > 0 ? (
             orders.map((order) => (
               <OrderCard
-                key={order.order_id}
-                onPress={() => onViewOrder?.(order.order_id)}
+            key={order.id}
+               onPress={() => onViewOrder?.(order.id)}
                 order={order}
               />
             ))
@@ -225,4 +227,3 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
-

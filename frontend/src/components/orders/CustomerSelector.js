@@ -19,6 +19,7 @@ import {
 import { getApiErrorMessage } from '../../utils/apiErrors';
 import { colors, spacing, typography } from '../../constants/theme';
 
+
 export default function CustomerSelector({
   selectedCustomer,
   onSelect,
@@ -143,17 +144,25 @@ export default function CustomerSelector({
             <LoadingIndicator message="Loading customers..." />
           ) : customers.length > 0 ? (
             <View style={styles.results}>
-              {customers.slice(0, 8).map((customer) => (
-                <Pressable
-                  accessibilityRole="button"
-                  key={customer.customer_id}
-                  onPress={() => onSelect(customer)}
-                  style={styles.customerResult}
-                >
-                  <Text style={styles.customerName}>{customer.fullname}</Text>
-                  <Text style={styles.customerMeta}>{customer.phone}</Text>
-                </Pressable>
-              ))}
+             {customers.slice(0, 8).map((customer) => {
+  const customerId = customer.id ?? customer.customer_id;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      key={customerId}
+      onPress={() => onSelect({
+        ...customer,
+        id: customerId,
+        customer_id: customerId,
+      })}
+      style={styles.customerResult}
+    >
+      <Text style={styles.customerName}>{customer.fullname}</Text>
+      <Text style={styles.customerMeta}>{customer.phone}</Text>
+    </Pressable>
+  );
+})} 
             </View>
           ) : (
             <Text style={styles.empty}>No customers found.</Text>
