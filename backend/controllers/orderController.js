@@ -225,7 +225,7 @@ async function getOrdersByCustomer(req, res, next) {
 /**
  * Update an existing order by order_id.
  */
-asyncasync function updateOrder(req, res, next) {
+async function updateOrder(req, res, next) {
     try {
         const updates = req.validatedOrderUpdates;
 
