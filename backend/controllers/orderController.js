@@ -21,7 +21,7 @@ const ORDER_WITH_CUSTOMER_SELECT = `
         c.phone AS customer_phone,
         c.address AS customer_address
     FROM orders o
-    INNER JOIN customers c ON o.customer_id = c.customer_id
+    INNER JOIN customers c ON o.customer_id = c.id
 `;
 
 const ALLOWED_UPDATE_FIELDS = [
@@ -38,9 +38,10 @@ const ALLOWED_UPDATE_FIELDS = [
  */
 async function customerExists(customerId) {
     const result = await pool.query(
-        'SELECT customer_id FROM customers WHERE customer_id = $1',
+        'SELECT id FROM customers WHERE id = $1',
         [customerId]
     );
+
     return result.rows.length > 0;
 }
 
