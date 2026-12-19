@@ -4,9 +4,15 @@ const {
     parsePositiveInt,
     parseOrderStatus,
 } = require('../middleware/validateOrder');
-
-const ORDER_COLUMNS =
-    'id, customer_id, service, quantity, price, status, created_at';
+const ORDER_COLUMNS = `
+    id AS order_id,
+    customer_id,
+    service AS description,
+    quantity,
+    price AS total_price,
+    status,
+    created_at AS order_date
+`;
 
 const ORDER_WITH_CUSTOMER_SELECT = `
     SELECT
@@ -32,6 +38,14 @@ const ALLOWED_UPDATE_FIELDS = [
     'status',
     'order_date',
 ];
+const DATABASE_FIELD_MAP = {
+    customer_id: 'customer_id',
+    description: 'service',
+    quantity: 'quantity',
+    total_price: 'price',
+    status: 'status',
+    order_date: 'created_at',
+};
 
 /**
  * Verify that a customer exists by customer_id.
@@ -211,38 +225,48 @@ async function getOrdersByCustomer(req, res, next) {
 /**
  * Update an existing order by order_id.
  */
-async function updateOrder(req, res, next) {
+asyncasync function updateOrder(req, res, next) {
     try {
         const updates = req.validatedOrderUpdates;
 
-        if (updates.customer_id !== undefined && !(await customerExists(updates.customer_id))) {
-            return res.status(404).json({
-                success: false,
-                message: `Customer with ID ${updates.customer_id} was not found.`,
-            });
+        if (updates.customer_id !== undefined) {
+            if (!(await customerExists(updates.customer_id))) {
+                return res.status(404).json({
+                    success: false,
+                    message: `Customer with ID ${updates.customer_id} was not found.`,
+                });
+            }
         }
 
         const setClauses = [];
-const params = [];
+        const params = [];
 
-for (const field of ALLOWED_UPDATE_FIELDS) {
-    if (Object.prototype.hasOwnProperty.call(updates, field)) {
-        params.push(updates[field]);
+        for (const field of ALLOWED_UPDATE_FIELDS) {
+            if (Object.prototype.hasOwnProperty.call(updates, field)) {
+                params.push(updates[field]);
 
-        const databaseField = DATABASE_FIELD_MAP[field];
-        setClauses.push(`${databaseField} = $${params.length}`);
-    }
-}
+                const databaseField = DATABASE_FIELD_MAP[field];
 
-params.push(req.orderId);
+                setClauses.push(`${databaseField} = $${params.length}`);
+            }
+        }
 
-const result = await pool.query(
-    `UPDATE orders
-     SET ${setClauses.join(', ')}
-     WHERE id = $${params.length}
-     RETURNING ${ORDER_COLUMNS}`,
-    params
-);
+        if (setClauses.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'No valid fields provided for update.',
+            });
+        }
+
+        params.push(req.orderId);
+
+        const result = await pool.query(
+            `UPDATE orders
+             SET ${setClauses.join(', ')}
+             WHERE id = $${params.length}
+             RETURNING ${ORDER_COLUMNS}`,
+            params
+        );
 
         if (result.rows.length === 0) {
             return res.status(404).json({
@@ -256,6 +280,7 @@ const result = await pool.query(
             message: 'Order updated successfully',
             data: result.rows[0],
         });
+
     } catch (err) {
         return next(err);
     }
@@ -267,7 +292,10 @@ const result = await pool.query(
 async function updateOrderStatus(req, res, next) {
     try {
         const result = await pool.query(
-            `UPDATE orders SET status = $1 WHERE order_id = $2 RETURNING ${ORDER_COLUMNS}`,
+            `UPDATE orders
+             SET status = $1
+             WHERE id = $2
+             RETURNING ${ORDER_COLUMNS}`,
             [req.validatedStatus, req.orderId]
         );
 
@@ -283,6 +311,7 @@ async function updateOrderStatus(req, res, next) {
             message: 'Order status updated successfully',
             data: result.rows[0],
         });
+
     } catch (err) {
         return next(err);
     }
