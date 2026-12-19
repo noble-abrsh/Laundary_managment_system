@@ -6,17 +6,17 @@ const {
 } = require('../middleware/validateOrder');
 
 const ORDER_COLUMNS =
-    'order_id, customer_id, description, quantity, total_price, status, order_date';
+    'id, customer_id, service, quantity, price, status, created_at';
 
 const ORDER_WITH_CUSTOMER_SELECT = `
     SELECT
-        o.order_id,
+        o.id,
         o.customer_id,
-        o.description,
+        o.service,
         o.quantity,
-        o.total_price,
+        o.price,
         o.status,
-        o.order_date,
+        o.created_at,
         c.fullname AS customer_name,
         c.phone AS customer_phone,
         c.address AS customer_address
@@ -66,13 +66,26 @@ async function createOrder(req, res, next) {
             });
         }
 
-        const columns = ['customer_id', 'description', 'quantity', 'total_price', 'status'];
-        const params = [customer_id, description, quantity, total_price, status];
+        const columns = [
+    'customer_id',
+    'service',
+    'quantity',
+    'price',
+    'status',
+];
 
-        if (order_date !== undefined) {
-            columns.push('order_date');
-            params.push(order_date);
-        }
+const params = [
+    customer_id,
+    description,
+    quantity,
+    total_price,
+    status,
+];
+
+if (order_date !== undefined) {
+    columns.push('created_at');
+    params.push(order_date);
+}
 
         const placeholders = params.map((_, idx) => `$${idx + 1}`).join(', ');
         const result = await pool.query(
@@ -125,7 +138,7 @@ async function getAllOrders(req, res, next) {
         }
 
         const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-        const sql = `${ORDER_WITH_CUSTOMER_SELECT} ${whereClause} ORDER BY o.order_id DESC`;
+        const sql = `${ORDER_WITH_CUSTOMER_SELECT} ${whereClause} ORDER BY o.id DESC`;
 
         const result = await pool.query(sql, params);
 
@@ -146,7 +159,7 @@ async function getAllOrders(req, res, next) {
 async function getOrderById(req, res, next) {
     try {
         const result = await pool.query(
-            `${ORDER_WITH_CUSTOMER_SELECT} WHERE o.order_id = $1`,
+            `${ORDER_WITH_CUSTOMER_SELECT} WHERE o.id = $1`,
             [req.orderId]
         );
 
@@ -179,8 +192,8 @@ async function getOrdersByCustomer(req, res, next) {
             });
         }
 
-        const result = await pool.query(
-            `${ORDER_WITH_CUSTOMER_SELECT} WHERE o.customer_id = $1 ORDER BY o.order_id DESC`,
+        const result = await pool.query( 
+            `${ORDER_WITH_CUSTOMER_SELECT } WHERE o.customer_id = $1 ORDER BY o.id DESC`,
             [req.customerId]
         );
 
@@ -210,23 +223,26 @@ async function updateOrder(req, res, next) {
         }
 
         const setClauses = [];
-        const params = [];
+const params = [];
 
-        for (const field of ALLOWED_UPDATE_FIELDS) {
-            if (Object.prototype.hasOwnProperty.call(updates, field)) {
-                params.push(updates[field]);
-                setClauses.push(`${field} = $${params.length}`);
-            }
-        }
+for (const field of ALLOWED_UPDATE_FIELDS) {
+    if (Object.prototype.hasOwnProperty.call(updates, field)) {
+        params.push(updates[field]);
 
-        params.push(req.orderId);
-        const result = await pool.query(
-            `UPDATE orders
-             SET ${setClauses.join(', ')}
-             WHERE order_id = $${params.length}
-             RETURNING ${ORDER_COLUMNS}`,
-            params
-        );
+        const databaseField = DATABASE_FIELD_MAP[field];
+        setClauses.push(`${databaseField} = $${params.length}`);
+    }
+}
+
+params.push(req.orderId);
+
+const result = await pool.query(
+    `UPDATE orders
+     SET ${setClauses.join(', ')}
+     WHERE id = $${params.length}
+     RETURNING ${ORDER_COLUMNS}`,
+    params
+);
 
         if (result.rows.length === 0) {
             return res.status(404).json({
@@ -355,18 +371,18 @@ async function getOrderSummary(periodType, req, res, next) {
 
         const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
         const sql = `
-            SELECT
-                TO_CHAR(DATE_TRUNC('${truncUnit}', order_date), '${formatPattern}') AS period,
-                COUNT(*)::int AS total_orders,
-                COALESCE(SUM(quantity), 0)::int AS total_quantity,
-                ROUND(COALESCE(SUM(total_price), 0), 2)::float8 AS total_revenue,
-                COUNT(*) FILTER (WHERE status = 'pending')::int AS pending_orders,
-                COUNT(*) FILTER (WHERE status = 'completed')::int AS completed_orders,
-                COUNT(*) FILTER (WHERE status = 'canceled')::int AS canceled_orders
-            FROM orders
-            ${whereClause}
-            GROUP BY DATE_TRUNC('${truncUnit}', order_date)
-            ORDER BY DATE_TRUNC('${truncUnit}', order_date) DESC
+           SELECT
+    TO_CHAR(DATE_TRUNC('${truncUnit}', created_at), '${formatPattern}') AS period,
+    COUNT(*)::int AS total_orders,
+    COALESCE(SUM(quantity), 0)::int AS total_quantity,
+    ROUND(COALESCE(SUM(price), 0), 2)::float8 AS total_revenue,
+    COUNT(*) FILTER (WHERE status = 'pending')::int AS pending_orders,
+    COUNT(*) FILTER (WHERE status = 'completed')::int AS completed_orders,
+    COUNT(*) FILTER (WHERE status = 'canceled')::int AS canceled_orders
+FROM orders
+${whereClause}
+GROUP BY DATE_TRUNC('${truncUnit}', created_at)
+ORDER BY DATE_TRUNC('${truncUnit}', created_at) DESC
         `;
 
         const result = await pool.query(sql, params);
