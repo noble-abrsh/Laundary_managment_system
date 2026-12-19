@@ -1,3 +1,4 @@
+
 {
   "cli": {
     "version": ">= 16.0.0",
@@ -10,12 +11,15 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://10.235.102.48:5000"
+        "EXPO_PUBLIC_API_URL": "https://laundary-backend-jb9n.onrender.com"
       }
     },
     "production": {
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://laundary-backend-jb9n.onrender.com"
       }
     }
   }

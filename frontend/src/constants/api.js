@@ -6,5 +6,5 @@ if (!API_BASE_URL) {
   );
 }
 
-export const API_TIMEOUT_MS = 10000;
+export const API_TIMEOUT_MS = 30000;
 

@@ -1,11 +1,15 @@
-node_modules
-.e# Environment variables
+
+# Environment variables
 .env
 .env.*
 !.env.example
 
 # Dependencies
 node_modules/
+
+# Expo
+.expo/
+dist/
 
 # Logs
 *.log
@@ -18,9 +22,3 @@ Thumbs.db
 # Editor
 .vscode/*
 !.vscode/extensions.json
-.env
-.env.local
-node_modules/
-.expo/
-dist/
-.env.example
