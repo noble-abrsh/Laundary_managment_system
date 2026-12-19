@@ -323,7 +323,16 @@ async function updateOrderStatus(req, res, next) {
 async function deleteOrder(req, res, next) {
     try {
         const result = await pool.query(
-            `DELETE FROM orders WHERE order_id = $1 RETURNING ${ORDER_COLUMNS}`,
+            `DELETE FROM orders
+             WHERE id = $1
+             RETURNING
+                id AS order_id,
+                customer_id,
+                service AS description,
+                quantity,
+                price AS total_price,
+                status,
+                created_at AS order_date`,
             [req.orderId]
         );
 
@@ -339,11 +348,11 @@ async function deleteOrder(req, res, next) {
             message: 'Order deleted successfully',
             data: result.rows[0],
         });
+
     } catch (err) {
         return next(err);
     }
 }
-
 /**
  * Validate YYYY-MM-DD calendar date strings strictly.
  */
