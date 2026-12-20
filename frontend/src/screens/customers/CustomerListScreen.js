@@ -36,7 +36,7 @@ export default function CustomerListScreen({
     load,
     refresh,
   } = useCustomers();
-
+console.log('CUSTOMER LIST:', JSON.stringify(customers, null, 2));
   useFocusEffect(
     useCallback(() => {
       load();

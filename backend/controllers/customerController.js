@@ -28,8 +28,13 @@ async function createCustomer(req, res, next) {
 async function getAllCustomers(req, res, next) {
     try {
         const result = await pool.query(
-            `SELECT ${CUSTOMER_COLUMNS}
-             FROM customers
+            `SELECT
+    id AS customer_id,
+    fullname,
+    phone,
+    address,
+    created_at
+    FROM customers
              ORDER BY id DESC`
         );
 
