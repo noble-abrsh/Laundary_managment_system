@@ -389,9 +389,9 @@ async function getOrderSummary(periodType, req, res, next) {
                 });
             }
             params.push(dateStr);
-            conditions.push(
-                `order_date >= $${params.length}::date AND order_date < ($${params.length}::date + INTERVAL '1 day')`
-            );
+           conditions.push(
+    `created_at >= $${params.length}::date AND created_at < ($${params.length}::date + INTERVAL '1 day')`
+                  );
         }
 
         if (!isDaily && req.query.month !== undefined) {
@@ -403,7 +403,7 @@ async function getOrderSummary(periodType, req, res, next) {
                 });
             }
             params.push(monthStr);
-            conditions.push(`DATE_TRUNC('month', order_date) = TO_DATE($${params.length}, 'YYYY-MM')`);
+            conditions.push(`DATE_TRUNC('month', created_at) = TO_DATE($${params.length}, 'YYYY-MM')`);
         }
 
         const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
