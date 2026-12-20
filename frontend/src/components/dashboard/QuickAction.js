@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing, typography } from '../../constants/theme';
+import { radius, spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 import AppButton from '../common/AppButton';
 
 export default function QuickAction({
@@ -10,6 +11,9 @@ export default function QuickAction({
   disabled = false,
   unavailable = false,
 }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>{title}</Text>
@@ -27,7 +31,7 @@ export default function QuickAction({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: {
     flexBasis: '48%',
     flexGrow: 1,

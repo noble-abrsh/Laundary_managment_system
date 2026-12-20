@@ -2,12 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ErrorMessage,
   LoadingIndicator,
@@ -19,12 +19,15 @@ import {
   updateCustomer,
 } from '../../services/customerService';
 import { getApiErrorMessage } from '../../utils/apiErrors';
-import { colors, spacing, typography } from '../../constants/theme';
+import { spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function CustomerFormScreen({
   customerId,
   onSaved,
 }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const isEdit = Boolean(customerId);
   const [customer, setCustomer] = useState(null);
   const [loading, setLoading] = useState(isEdit);
@@ -140,7 +143,7 @@ export default function CustomerFormScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.background,

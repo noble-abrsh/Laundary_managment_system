@@ -1,25 +1,27 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing, typography } from '../../constants/theme';
-
-const STATUS_STYLES = {
-  pending: {
-    backgroundColor: colors.warningLight,
-    color: colors.warning,
-  },
-  completed: {
-    backgroundColor: colors.successLight,
-    color: colors.success,
-  },
-  canceled: {
-    backgroundColor: colors.dangerLight,
-    color: colors.danger,
-  },
-};
+import { radius, spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function StatusBadge({ status, style, textStyle }) {
+  const { colors } = useTheme();
+  const styles = createStyles();
+  const statusStyles = {
+    pending: {
+      backgroundColor: colors.warningLight,
+      color: colors.warning,
+    },
+    completed: {
+      backgroundColor: colors.successLight,
+      color: colors.success,
+    },
+    canceled: {
+      backgroundColor: colors.dangerLight,
+      color: colors.danger,
+    },
+  };
   const normalizedStatus = String(status || '').trim().toLowerCase();
-  const statusStyle = STATUS_STYLES[normalizedStatus] || {
+  const statusStyle = statusStyles[normalizedStatus] || {
     backgroundColor: colors.primaryLight,
     color: colors.primaryDark,
   };
@@ -46,7 +48,7 @@ export default function StatusBadge({ status, style, textStyle }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = () => StyleSheet.create({
   badge: {
     alignSelf: 'flex-start',
     flexDirection: 'row',

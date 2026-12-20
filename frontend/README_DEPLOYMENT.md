@@ -45,6 +45,12 @@ Download the APK from the EAS build page and install it on an Android phone.
 4. Install and open the app.
 5. Confirm that customer and order requests reach the deployed Render backend.
 
+## App appearance
+
+Use the sun/moon button in the main navigation header to switch between light
+and dark mode. The app saves the selected theme on the device and restores it
+when the app is opened again.
+
 ## Security
 
 - Database credentials and private backend secrets are not included in the app.

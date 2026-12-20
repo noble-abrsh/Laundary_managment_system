@@ -1,6 +1,7 @@
 import React from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, shadows, spacing, typography } from '../../constants/theme';
+import { radius, shadows, spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 import AppButton from './AppButton';
 
 export default function ConfirmDialog({
@@ -14,6 +15,9 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
 }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
+
   return (
     <Modal
       animationType="fade"
@@ -48,7 +52,7 @@ export default function ConfirmDialog({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   backdrop: {
     flex: 1,
     backgroundColor: colors.overlay,

@@ -2,12 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   AppButton,
   AppInput,
@@ -18,7 +18,8 @@ import { CustomerSelector } from '../../components/orders';
 import { createOrder } from '../../services/orderService';
 import { getApiErrorMessage } from '../../utils/apiErrors';
 import { getLocalDateString } from '../../utils/date';
-import { colors, spacing, typography } from '../../constants/theme';
+import { spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -26,6 +27,8 @@ export default function CreateOrderScreen({
   navigation,
   onCreated,
 }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [description, setDescription] = useState('');
   const [quantity, setQuantity] = useState('');
@@ -270,7 +273,7 @@ const payload = {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.background,

@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing, typography } from '../../constants/theme';
+import { radius, spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 import AppButton from './AppButton';
 
 export default function ErrorMessage({
@@ -10,6 +11,9 @@ export default function ErrorMessage({
   retryLabel = 'Try again',
   style,
 }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
+
   return (
     <View
       accessibilityLiveRegion="assertive"
@@ -29,7 +33,7 @@ export default function ErrorMessage({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: {
     backgroundColor: colors.dangerLight,
     borderRadius: radius.md,

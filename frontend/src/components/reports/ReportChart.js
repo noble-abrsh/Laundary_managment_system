@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing, typography } from '../../constants/theme';
+import { radius, spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 import AppCard from '../common/AppCard';
 
 export default function ReportChart({
@@ -8,6 +9,8 @@ export default function ReportChart({
   completed = 0,
   canceled = 0,
 }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const rows = [
     { label: 'Pending', value: pending, color: colors.warning },
     { label: 'Completed', value: completed, color: colors.success },
@@ -45,7 +48,7 @@ export default function ReportChart({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   title: {
     ...typography.h3,
     color: colors.text,

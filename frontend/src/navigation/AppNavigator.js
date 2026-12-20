@@ -1,5 +1,8 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import {
+  DefaultTheme,
+  NavigationContainer,
+} from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { LoginScreen } from '../screens/auth';
@@ -18,7 +21,9 @@ import {
 } from '../screens/orders';
 import { PaymentUnavailableScreen } from '../screens/payments';
 import { ReportsScreen } from '../screens/reports';
-import { useAuth } from '../context/AuthContext';
+import { useAuth, useTheme } from '../context';
+import { ThemeToggle } from '../components/common';
+import { StatusBar } from 'react-native';
 
 const RootStack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -29,14 +34,26 @@ const ReportStack = createNativeStackNavigator();
 const PaymentStack = createNativeStackNavigator();
 
 function DashboardNavigator() {
+  const stackOptions = useStackOptions();
   return (
-    <DashboardStack.Navigator>
-      <DashboardStack.Screen name="Dashboard" options={{ title: 'Dashboard' }}>
+    <DashboardStack.Navigator screenOptions={stackOptions}>
+      <DashboardStack.Screen
+        name="DashboardHome"
+        options={{ title: 'Dashboard' }}
+      >
         {({ navigation }) => (
           <DashboardScreen
             onAddCustomer={() =>
               navigation.navigate('Customers', {
                 screen: 'CustomerForm',
+                initial: false,
+              })
+            }
+            onViewCustomers={() =>
+              navigation.navigate('Customers', {
+                screen: 'CustomerList',
+                params: { dashboardClearFilters: true },
+                initial: false,
               })
             }
             onCreateOrder={() =>
@@ -53,6 +70,19 @@ function DashboardNavigator() {
             onViewOrders={() =>
               navigation.navigate('Orders', {
                 screen: 'OrderList',
+                params: { dashboardFilter: 'all' },
+              })
+            }
+            onViewOrdersByStatus={(status) =>
+              navigation.navigate('Orders', {
+                screen: 'OrderList',
+                params: { dashboardFilter: status },
+              })
+            }
+            onViewRevenue={(date) =>
+              navigation.navigate('Reports', {
+                screen: 'ReportsOverview',
+                params: { dashboardRevenueDate: date },
               })
             }
           />
@@ -63,15 +93,21 @@ function DashboardNavigator() {
 }
 
 function CustomersNavigator() {
+  const stackOptions = useStackOptions();
   return (
-    <CustomerStack.Navigator>
+    <CustomerStack.Navigator
+      initialRouteName="CustomerList"
+      screenOptions={stackOptions}
+    >
       <CustomerStack.Screen name="CustomerList" options={{ title: 'Customers' }}>
-        {({ navigation }) => (
+        {({ navigation, route }) => (
           <CustomerListScreen
-            onAddCustomer={() => navigation.navigate('CustomerForm')}
+            navigation={navigation}
+            onAddCustomer={() => navigation.push('CustomerForm')}
             onViewCustomer={(customerId) =>
               navigation.navigate('CustomerDetails', { customerId })
             }
+            route={route}
           />
         )}
       </CustomerStack.Screen>
@@ -84,7 +120,7 @@ function CustomersNavigator() {
             customerId={route.params.customerId}
             onDeleted={() => navigation.goBack()}
             onEdit={(customerId) =>
-              navigation.navigate('CustomerForm', { customerId })
+              navigation.push('CustomerForm', { customerId })
             }
             onViewOrder={(orderId) =>
               navigation.navigate('Orders', {
@@ -99,6 +135,7 @@ function CustomersNavigator() {
         name="CustomerForm"
         options={({ route }) => ({
           title: route.params?.customerId ? 'Edit customer' : 'Add customer',
+          headerBackVisible: true,
         })}
       >
         {({ navigation, route }) => (
@@ -113,15 +150,18 @@ function CustomersNavigator() {
 }
 
 function OrdersNavigator() {
+  const stackOptions = useStackOptions();
   return (
-    <OrderStack.Navigator>
+    <OrderStack.Navigator screenOptions={stackOptions}>
       <OrderStack.Screen name="OrderList" options={{ title: 'Orders' }}>
-        {({ navigation }) => (
+        {({ navigation, route }) => (
           <OrderListScreen
+            navigation={navigation}
             onCreateOrder={() => navigation.navigate('CreateOrder')}
             onViewOrder={(orderId) =>
               navigation.navigate('OrderDetails', { orderId })
             }
+            route={route}
           />
         )}
       </OrderStack.Screen>
@@ -159,20 +199,24 @@ function OrdersNavigator() {
 }
 
 function ReportsNavigator() {
+  const stackOptions = useStackOptions();
   return (
-    <ReportStack.Navigator>
-      <ReportStack.Screen name="Reports" options={{ title: 'Reports' }}>
-        {() => <ReportsScreen />}
+    <ReportStack.Navigator screenOptions={stackOptions}>
+      <ReportStack.Screen name="ReportsOverview" options={{ title: 'Reports' }}>
+        {({ navigation, route }) => (
+          <ReportsScreen navigation={navigation} route={route} />
+        )}
       </ReportStack.Screen>
     </ReportStack.Navigator>
   );
 }
 
 function PaymentsNavigator() {
+  const stackOptions = useStackOptions();
   return (
-    <PaymentStack.Navigator>
+    <PaymentStack.Navigator screenOptions={stackOptions}>
       <PaymentStack.Screen
-        name="Payments"
+        name="PaymentsOverview"
         options={{ title: 'Payments' }}
       >
         {() => <PaymentUnavailableScreen />}
@@ -182,8 +226,21 @@ function PaymentsNavigator() {
 }
 
 function MainTabs() {
+  const { colors } = useTheme();
+
   return (
-    <Tab.Navigator screenOptions={{ headerShown: false }}>
+    <Tab.Navigator
+      backBehavior="history"
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textSecondary,
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+        },
+      }}
+    >
       <Tab.Screen name="Dashboard" component={DashboardNavigator} />
       <Tab.Screen name="Customers" component={CustomersNavigator} />
       <Tab.Screen name="Orders" component={OrdersNavigator} />
@@ -191,6 +248,17 @@ function MainTabs() {
       <Tab.Screen name="Payments" component={PaymentsNavigator} />
     </Tab.Navigator>
   );
+}
+
+function useStackOptions() {
+  const { colors } = useTheme();
+  return {
+    headerStyle: { backgroundColor: colors.surface },
+    headerTintColor: colors.text,
+    headerTitleStyle: { color: colors.text },
+    headerShadowVisible: true,
+    headerRight: () => <ThemeToggle />,
+  };
 }
 
 function LoginRoute() {
@@ -205,23 +273,43 @@ function LoginRoute() {
 
 export default function AppNavigator() {
   const auth = useAuth();
+  const { colors, isDark } = useTheme();
+  const navigationTheme = {
+    ...DefaultTheme,
+    dark: isDark,
+    colors: {
+      ...DefaultTheme.colors,
+      primary: colors.primary,
+      background: colors.background,
+      card: colors.surface,
+      text: colors.text,
+      border: colors.border,
+      notification: colors.primary,
+    },
+  };
 
   return (
-    <NavigationContainer>
-      <RootStack.Navigator
-        initialRouteName={auth.authenticationRequired ? 'Login' : 'Main'}
-      >
-        <RootStack.Screen
-          name="Login"
-          component={LoginRoute}
-          options={{ headerShown: false }}
-        />
-        <RootStack.Screen
-          name="Main"
-          component={MainTabs}
-          options={{ headerShown: false }}
-        />
-      </RootStack.Navigator>
-    </NavigationContainer>
+    <>
+      <StatusBar
+        backgroundColor={colors.surface}
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+      />
+      <NavigationContainer theme={navigationTheme}>
+        <RootStack.Navigator
+          initialRouteName={auth.authenticationRequired ? 'Login' : 'Main'}
+        >
+          <RootStack.Screen
+            name="Login"
+            component={LoginRoute}
+            options={{ headerShown: false }}
+          />
+          <RootStack.Screen
+            name="Main"
+            component={MainTabs}
+            options={{ headerShown: false }}
+          />
+        </RootStack.Navigator>
+      </NavigationContainer>
+    </>
   );
 }

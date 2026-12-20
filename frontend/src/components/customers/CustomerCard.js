@@ -1,9 +1,13 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, spacing, typography } from '../../constants/theme';
+import { spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 import AppCard from '../common/AppCard';
 
 export default function CustomerCard({ customer, onPress }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
+
   return (
     <AppCard
       accessibilityLabel={`View ${customer.fullname}`}
@@ -37,7 +41,7 @@ export default function CustomerCard({ customer, onPress }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   card: {
     marginBottom: spacing.md,
   },

@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   AppButton,
   AppCard,
@@ -21,7 +21,8 @@ import {
   deleteCustomer,
 } from '../../services/customerService';
 import { getApiErrorMessage } from '../../utils/apiErrors';
-import { colors, spacing, typography } from '../../constants/theme';
+import { spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function CustomerDetailsScreen({
   customerId,
@@ -29,6 +30,8 @@ export default function CustomerDetailsScreen({
   onDeleted,
   onViewOrder,
 }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const [customer, setCustomer] = useState(null);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -202,6 +205,9 @@ export default function CustomerDetailsScreen({
 }
 
 function DetailRow({ label, value }) {
+  const { colors } = useTheme();
+  const detailStyles = createDetailStyles(colors);
+
   return (
     <View style={detailStyles.row}>
       <Text style={detailStyles.label}>{label}</Text>
@@ -210,7 +216,7 @@ function DetailRow({ label, value }) {
   );
 }
 
-const detailStyles = StyleSheet.create({
+const createDetailStyles = (colors) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -231,7 +237,7 @@ const detailStyles = StyleSheet.create({
   },
 });
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.background,

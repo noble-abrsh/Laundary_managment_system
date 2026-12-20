@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   AppButton,
   AppInput,
@@ -27,9 +27,12 @@ import {
   isValidDateFilter,
   isValidMonthFilter,
 } from '../../utils/reportDate';
-import { colors, spacing, typography } from '../../constants/theme';
+import { spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
-export default function ReportsScreen() {
+export default function ReportsScreen({ navigation, route }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const [period, setPeriod] = useState('daily');
   const [date, setDate] = useState(getLocalDateString());
   const [month, setMonth] = useState(getLocalMonthString());
@@ -40,15 +43,18 @@ export default function ReportsScreen() {
 
   const filterValue = period === 'daily' ? date : month;
 
-  async function loadReport() {
+  async function loadReport(
+    requestedPeriod = period,
+    requestedFilter = requestedPeriod === 'daily' ? date : month
+  ) {
     const validFilter =
-      period === 'daily'
-        ? isValidDateFilter(date)
-        : isValidMonthFilter(month);
+      requestedPeriod === 'daily'
+        ? isValidDateFilter(requestedFilter)
+        : isValidMonthFilter(requestedFilter);
 
     if (!validFilter) {
       setFilterError(
-        period === 'daily'
+        requestedPeriod === 'daily'
           ? 'Enter a valid date in YYYY-MM-DD format.'
           : 'Enter a valid month in YYYY-MM format.'
       );
@@ -61,9 +67,9 @@ export default function ReportsScreen() {
 
     try {
       const response =
-        period === 'daily'
-          ? await getDailySummary(date)
-          : await getMonthlySummary(month);
+        requestedPeriod === 'daily'
+          ? await getDailySummary(requestedFilter)
+          : await getMonthlySummary(requestedFilter);
       setRows(response.data || []);
     } catch (requestError) {
       setError(getApiErrorMessage(requestError));
@@ -73,8 +79,25 @@ export default function ReportsScreen() {
   }
 
   useEffect(() => {
+    if (typeof route?.params?.dashboardRevenueDate === 'string') {
+      return;
+    }
+
     loadReport();
   }, [period]);
+
+  useEffect(() => {
+    const dashboardRevenueDate = route?.params?.dashboardRevenueDate;
+    if (typeof dashboardRevenueDate !== 'string') {
+      return;
+    }
+
+    setPeriod('daily');
+    setDate(dashboardRevenueDate);
+    setFilterError(null);
+    loadReport('daily', dashboardRevenueDate);
+    navigation.setParams({ dashboardRevenueDate: undefined });
+  }, [route?.params?.dashboardRevenueDate, navigation]);
 
   const summary = useMemo(() => {
     if (rows.length === 0) {
@@ -86,6 +109,37 @@ export default function ReportsScreen() {
       rows.find((row) => row.period === expectedPeriod) || rows[0]
     );
   }, [rows, period, date, month]);
+
+  const canOpenSummary =
+    !loading && !error && summary?.period === filterValue;
+
+  function openOrdersForMetric(metric, status = '') {
+    if (!canOpenSummary) {
+      return;
+    }
+
+    const summaryValues = {
+      orders: summary.total_orders,
+      revenue: Number(summary.total_revenue).toFixed(2),
+      pending: summary.pending_orders,
+      completed: summary.completed_orders,
+      canceled: summary.canceled_orders,
+      quantity: summary.total_quantity,
+    };
+
+    navigation.navigate('Orders', {
+      screen: 'OrderList',
+      params: {
+        reportFilter: {
+          metric,
+          period,
+          status,
+          value: summary.period,
+          summaryValue: summaryValues[metric],
+        },
+      },
+    });
+  }
 
   function switchPeriod(nextPeriod) {
     if (nextPeriod !== period) {
@@ -151,31 +205,61 @@ export default function ReportsScreen() {
             <View style={styles.cardGrid}>
               <ReportSummaryCard
                 label={period === 'daily' ? 'Daily orders' : 'Monthly orders'}
+                onPress={
+                  canOpenSummary
+                    ? () => openOrdersForMetric('orders')
+                    : undefined
+                }
                 tone="primary"
                 value={summary.total_orders}
               />
               <ReportSummaryCard
                 label={period === 'daily' ? 'Daily revenue' : 'Monthly revenue'}
+                onPress={
+                  canOpenSummary
+                    ? () => openOrdersForMetric('revenue')
+                    : undefined
+                }
                 tone="primary"
                 value={Number(summary.total_revenue).toFixed(2)}
               />
               <ReportSummaryCard
                 label="Pending orders"
+                onPress={
+                  canOpenSummary
+                    ? () => openOrdersForMetric('pending', 'pending')
+                    : undefined
+                }
                 tone="warning"
                 value={summary.pending_orders}
               />
               <ReportSummaryCard
                 label="Completed orders"
+                onPress={
+                  canOpenSummary
+                    ? () => openOrdersForMetric('completed', 'completed')
+                    : undefined
+                }
                 tone="success"
                 value={summary.completed_orders}
               />
               <ReportSummaryCard
                 label="Canceled orders"
+                onPress={
+                  canOpenSummary
+                    ? () => openOrdersForMetric('canceled', 'canceled')
+                    : undefined
+                }
                 tone="danger"
                 value={summary.canceled_orders}
               />
               <ReportSummaryCard
                 label="Total quantity"
+                onPress={
+                  canOpenSummary
+                    ? () => openOrdersForMetric('quantity')
+                    : undefined
+                }
                 tone="primary"
                 value={summary.total_quantity}
               />
@@ -220,7 +304,7 @@ export default function ReportsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.background,

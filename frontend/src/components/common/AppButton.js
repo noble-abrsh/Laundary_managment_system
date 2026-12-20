@@ -6,7 +6,8 @@ import {
   Text,
   View,
 } from 'react-native';
-import { colors, radius, spacing, typography } from '../../constants/theme';
+import { radius, spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function AppButton({
   title,
@@ -19,6 +20,8 @@ export default function AppButton({
   textStyle,
   accessibilityLabel,
 }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const isDisabled = disabled || loading;
   const variantStyles = styles[variant] || styles.primary;
 
@@ -62,7 +65,7 @@ export default function AppButton({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   base: {
     minHeight: 48,
     borderRadius: radius.md,
@@ -78,7 +81,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryDark,
   },
   outline: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.primary,
   },

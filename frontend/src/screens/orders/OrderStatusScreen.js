@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import {
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   AppCard,
   ErrorMessage,
@@ -17,9 +17,12 @@ import {
   updateOrderStatus,
 } from '../../services/orderService';
 import { getApiErrorMessage } from '../../utils/apiErrors';
-import { colors, spacing, typography } from '../../constants/theme';
+import { spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function OrderStatusScreen({ route }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const orderId = route?.params?.orderId;
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -113,7 +116,7 @@ export default function OrderStatusScreen({ route }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.background,

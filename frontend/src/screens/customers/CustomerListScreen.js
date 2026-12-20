@@ -1,13 +1,13 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
+  FlatList,
   RefreshControl,
-  SafeAreaView,
-  ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   AppButton,
   ErrorMessage,
@@ -16,12 +16,17 @@ import {
 } from '../../components/common';
 import { CustomerCard } from '../../components/customers';
 import useCustomers from '../../hooks/useCustomers';
-import { colors, spacing, typography } from '../../constants/theme';
+import { spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function CustomerListScreen({
+  navigation,
   onAddCustomer,
   onViewCustomer,
+  route,
 }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const {
     customers,
     loading,
@@ -36,7 +41,22 @@ export default function CustomerListScreen({
     load,
     refresh,
   } = useCustomers();
-console.log('CUSTOMER LIST:', JSON.stringify(customers, null, 2));
+
+  useEffect(() => {
+    if (!route?.params?.dashboardClearFilters) {
+      return;
+    }
+
+    setSearchTerm('');
+    setSearchMode('name');
+    navigation.setParams({ dashboardClearFilters: undefined });
+  }, [
+    navigation,
+    route?.params?.dashboardClearFilters,
+    setSearchMode,
+    setSearchTerm,
+  ]);
+
   useFocusEffect(
     useCallback(() => {
       load();
@@ -55,97 +75,100 @@ console.log('CUSTOMER LIST:', JSON.stringify(customers, null, 2));
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>Customers</Text>
-          <Text style={styles.subtitle}>
-            {customers.length} customer{customers.length === 1 ? '' : 's'}
-          </Text>
-        </View>
-        <AppButton
-          onPress={onAddCustomer}
-          style={styles.addButton}
-          title="Add"
-        />
-      </View>
-
-      <View style={styles.searchArea}>
-        <SearchBar
-          onChangeText={handleSearch}
-          onClear={() => {
-            setSearchTerm('');
-            search('', searchMode);
-          }}
-          placeholder={
-            searchMode === 'phone'
-              ? 'Search by phone'
-              : 'Search by name'
-          }
-          value={searchTerm}
-        />
-        <View style={styles.modeRow}>
-          <AppButton
-            onPress={() => handleModeChange('name')}
-            style={styles.modeButton}
-            title="Name"
-            variant={searchMode === 'name' ? 'primary' : 'outline'}
-          />
-          <AppButton
-            onPress={() => handleModeChange('phone')}
-            style={styles.modeButton}
-            title="Phone"
-            variant={searchMode === 'phone' ? 'primary' : 'outline'}
-          />
-        </View>
-      </View>
-
-      {error ? (
-        <ErrorMessage
-          message={error}
-          onRetry={refresh}
-          style={styles.error}
-          title="Unable to load customers"
-        />
-      ) : null}
-
-      {!error && successMessage && !loading ? (
-        <View accessibilityLiveRegion="polite" style={styles.success}>
-          <Text style={styles.successText}>{successMessage}</Text>
-        </View>
-      ) : null}
-
-      {loading && !refreshing ? (
-        <LoadingIndicator message="Loading customers..." />
-      ) : (
-        <ScrollView
-          contentContainerStyle={styles.list}
-          refreshControl={
-            <RefreshControl
-              colors={[colors.primary]}
-              onRefresh={refresh}
-              refreshing={refreshing}
-              tintColor={colors.primary}
-            />
-          }
-        >
-          {customers.length > 0 ? (
-            customers.map((customer) => (
-              <CustomerCard
-                customer={customer}
-                key={customer.customer_id}
-                onPress={() => onViewCustomer?.(customer.customer_id)}
+      <FlatList
+        contentContainerStyle={styles.list}
+        data={customers}
+        keyExtractor={(customer) => String(customer.customer_id)}
+        ListHeaderComponent={
+          <View style={styles.listHeader}>
+            <View style={styles.header}>
+              <View>
+                <Text style={styles.title}>Customers</Text>
+                <Text style={styles.subtitle}>
+                  {customers.length} customer
+                  {customers.length === 1 ? '' : 's'}
+                </Text>
+              </View>
+              <AppButton
+                onPress={onAddCustomer}
+                style={styles.addButton}
+                title="Add"
               />
-            ))
+            </View>
+
+            <View style={styles.searchArea}>
+              <SearchBar
+                onChangeText={handleSearch}
+                onClear={() => {
+                  setSearchTerm('');
+                  search('', searchMode);
+                }}
+                placeholder={
+                  searchMode === 'phone'
+                    ? 'Search by phone'
+                    : 'Search by name'
+                }
+                value={searchTerm}
+              />
+              <View style={styles.modeRow}>
+                <AppButton
+                  onPress={() => handleModeChange('name')}
+                  style={styles.modeButton}
+                  title="Name"
+                  variant={searchMode === 'name' ? 'primary' : 'outline'}
+                />
+                <AppButton
+                  onPress={() => handleModeChange('phone')}
+                  style={styles.modeButton}
+                  title="Phone"
+                  variant={searchMode === 'phone' ? 'primary' : 'outline'}
+                />
+              </View>
+            </View>
+
+            {error ? (
+              <ErrorMessage
+                message={error}
+                onRetry={refresh}
+                style={styles.error}
+                title="Unable to load customers"
+              />
+            ) : null}
+
+            {!error && successMessage && !loading ? (
+              <View accessibilityLiveRegion="polite" style={styles.success}>
+                <Text style={styles.successText}>{successMessage}</Text>
+              </View>
+            ) : null}
+          </View>
+        }
+        ListEmptyComponent={
+          loading && !refreshing ? (
+            <LoadingIndicator message="Loading customers..." />
           ) : (
             <Text style={styles.empty}>No customers found.</Text>
-          )}
-        </ScrollView>
-      )}
+          )
+        }
+        refreshControl={
+          <RefreshControl
+            colors={[colors.primary]}
+            onRefresh={refresh}
+            refreshing={refreshing}
+            tintColor={colors.primary}
+          />
+        }
+        renderItem={({ item: customer }) => (
+          <CustomerCard
+            customer={customer}
+            onPress={() => onViewCustomer?.(customer.customer_id)}
+          />
+        )}
+      />
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.background,
@@ -154,7 +177,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: spacing.xl,
     paddingTop: spacing.xl,
   },
   title: {
@@ -172,7 +194,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   searchArea: {
-    paddingHorizontal: spacing.xl,
     paddingTop: spacing.lg,
   },
   modeRow: {
@@ -187,7 +208,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   error: {
-    marginHorizontal: spacing.xl,
     marginTop: spacing.lg,
   },
   success: {
@@ -195,7 +215,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: colors.success,
-    marginHorizontal: spacing.xl,
     marginTop: spacing.lg,
     padding: spacing.lg,
   },
@@ -203,8 +222,12 @@ const styles = StyleSheet.create({
     ...typography.bodySmall,
     color: colors.success,
   },
+  listHeader: {
+    paddingBottom: spacing.xl,
+  },
   list: {
-    padding: spacing.xl,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.xl,
   },
   empty: {
     ...typography.body,

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, radius, shadows, spacing } from '../../constants/theme';
+import { radius, shadows, spacing } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function AppCard({
   children,
@@ -9,6 +10,8 @@ export default function AppCard({
   contentStyle,
   accessibilityLabel,
 }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const Container = onPress ? Pressable : View;
   const cardStyle = [
     styles.card,
@@ -34,7 +37,7 @@ export default function AppCard({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,

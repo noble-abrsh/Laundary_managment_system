@@ -1,13 +1,13 @@
 export const colors = {
-  primary: '#1565C0',
-  primaryDark: '#0D47A1',
-  primaryLight: '#E3F2FD',
+  primary: '#2563EB',
+  primaryDark: '#1D4ED8',
+  primaryLight: '#DBEAFE',
   white: '#FFFFFF',
-  background: '#F5F8FC',
+  background: '#F8FAFC',
   surface: '#FFFFFF',
-  text: '#172B4D',
-  textSecondary: '#5F6B7A',
-  border: '#D9E2EC',
+  text: '#0F172A',
+  textSecondary: '#64748B',
+  border: '#E2E8F0',
   success: '#2E7D32',
   successLight: '#E8F5E9',
   warning: '#E65100',
@@ -15,7 +15,7 @@ export const colors = {
   danger: '#C62828',
   dangerLight: '#FFEBEE',
   disabled: '#BCC7D4',
-  overlay: 'rgba(23, 43, 77, 0.55)',
+  overlay: 'rgba(15, 23, 42, 0.55)',
 };
 
 export const spacing = {

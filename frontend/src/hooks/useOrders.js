@@ -11,6 +11,7 @@ export default function useOrders() {
   const [searchTerm, setSearchTerm] = useState('');
   const [status, setStatus] = useState('');
   const [date, setDate] = useState('');
+  const [month, setMonth] = useState('');
 
   const load = useCallback(async (refresh = false, selectedStatus = status) => {
     if (refresh) {
@@ -58,14 +59,17 @@ export default function useOrders() {
           .includes(normalizedSearch);
 
       const matchesStatus = !status || order.status === status;
-      const matchesDate =
-        !date ||
-        (order.order_date &&
-          new Date(order.order_date).toISOString().slice(0, 10) === date);
+      const orderDate = order.order_date ? new Date(order.order_date) : null;
+      const dateKey =
+        orderDate && !Number.isNaN(orderDate.getTime())
+          ? orderDate.toISOString().slice(0, 10)
+          : '';
+      const matchesDate = !date || dateKey === date;
+      const matchesMonth = !month || dateKey.slice(0, 7) === month;
 
-      return matchesSearch && matchesStatus && matchesDate;
+      return matchesSearch && matchesStatus && matchesDate && matchesMonth;
     });
-  }, [orders, searchTerm, status, date]);
+  }, [orders, searchTerm, status, date, month]);
 
   return {
     orders: filteredOrders,
@@ -76,9 +80,11 @@ export default function useOrders() {
     searchTerm,
     status,
     date,
+    month,
     setSearchTerm,
     setStatus: setStatusFilter,
     setDate,
+    setMonth,
     load,
     refresh,
   };

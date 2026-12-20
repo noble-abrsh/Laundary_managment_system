@@ -1,12 +1,12 @@
 import React, { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   AppButton,
   AppCard,
@@ -24,9 +24,12 @@ import {
   updateOrderStatus,
 } from '../../services/orderService';
 import { getApiErrorMessage } from '../../utils/apiErrors';
-import { colors, spacing, typography } from '../../constants/theme';
+import { spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function OrderDetailsScreen({ route, onDeleted }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const orderId = route?.params?.orderId;
   const successMessage = route?.params?.successMessage;
   const [order, setOrder] = useState(null);
@@ -249,6 +252,9 @@ export default function OrderDetailsScreen({ route, onDeleted }) {
 }
 
 function DetailRow({ label, value }) {
+  const { colors } = useTheme();
+  const detailStyles = createDetailStyles(colors);
+
   return (
     <View style={detailStyles.row}>
       <Text style={detailStyles.label}>{label}</Text>
@@ -257,7 +263,7 @@ function DetailRow({ label, value }) {
   );
 }
 
-const detailStyles = StyleSheet.create({
+const createDetailStyles = (colors) => StyleSheet.create({
   row: {
     paddingVertical: spacing.md,
     borderBottomWidth: 1,
@@ -274,7 +280,7 @@ const detailStyles = StyleSheet.create({
   },
 });
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.background,

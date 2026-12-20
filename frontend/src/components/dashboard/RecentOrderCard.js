@@ -1,10 +1,13 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, spacing, typography } from '../../constants/theme';
+import { spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 import AppCard from '../common/AppCard';
 import StatusBadge from '../common/StatusBadge';
 
 export default function RecentOrderCard({ order, onPress }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const price = Number(order.total_price);
   const displayPrice = Number.isFinite(price) ? price.toFixed(2) : '—';
 
@@ -36,7 +39,7 @@ export default function RecentOrderCard({ order, onPress }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   card: {
     marginBottom: spacing.md,
   },

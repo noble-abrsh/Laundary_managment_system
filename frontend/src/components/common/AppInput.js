@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { colors, radius, spacing, typography } from '../../constants/theme';
+import { radius, spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function AppInput({
   label,
@@ -18,6 +19,8 @@ export default function AppInput({
   inputStyle,
   ...textInputProps
 }) {
+  const { colors, isDark } = useTheme();
+  const styles = createStyles(colors);
   const [focused, setFocused] = useState(false);
 
   return (
@@ -53,8 +56,12 @@ export default function AppInput({
             setFocused(true);
             textInputProps.onFocus?.(event);
           }}
+          keyboardAppearance={
+            textInputProps.keyboardAppearance || (isDark ? 'dark' : 'light')
+          }
           placeholder={placeholder}
           placeholderTextColor={colors.disabled}
+          selectionColor={colors.primary}
           style={[styles.input, multiline && styles.multilineInput, inputStyle]}
           value={value}
         />
@@ -72,7 +79,7 @@ export default function AppInput({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: {
     width: '100%',
   },
@@ -89,7 +96,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     paddingHorizontal: spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',

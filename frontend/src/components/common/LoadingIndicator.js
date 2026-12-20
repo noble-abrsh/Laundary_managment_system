@@ -1,26 +1,30 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { colors, spacing, typography } from '../../constants/theme';
+import { spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function LoadingIndicator({
   message = 'Loading...',
   fullScreen = false,
   size = 'large',
-  color = colors.primary,
+  color,
   style,
 }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
+
   return (
     <View
       accessibilityLiveRegion="polite"
       style={[fullScreen ? styles.fullScreen : styles.inline, style]}
     >
-      <ActivityIndicator color={color} size={size} />
+      <ActivityIndicator color={color || colors.primary} size={size} />
       {message ? <Text style={styles.message}>{message}</Text> : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   inline: {
     alignItems: 'center',
     justifyContent: 'center',

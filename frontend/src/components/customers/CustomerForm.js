@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { colors, spacing } from '../../constants/theme';
+import { spacing } from '../../constants/theme';
 import AppButton from '../common/AppButton';
 import AppInput from '../common/AppInput';
 

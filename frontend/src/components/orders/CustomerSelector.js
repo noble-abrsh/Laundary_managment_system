@@ -17,7 +17,8 @@ import {
   searchCustomers,
 } from '../../services/customerService';
 import { getApiErrorMessage } from '../../utils/apiErrors';
-import { colors, spacing, typography } from '../../constants/theme';
+import { spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 
 export default function CustomerSelector({
@@ -25,6 +26,8 @@ export default function CustomerSelector({
   onSelect,
   error,
 }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const [customers, setCustomers] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [searchMode, setSearchMode] = useState('name');
@@ -179,7 +182,7 @@ export default function CustomerSelector({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: {
     marginBottom: spacing.lg,
   },
@@ -232,7 +235,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 12,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     marginTop: spacing.md,
     overflow: 'hidden',
   },

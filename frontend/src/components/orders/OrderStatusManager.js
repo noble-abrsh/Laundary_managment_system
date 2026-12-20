@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, spacing, typography } from '../../constants/theme';
+import { spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 import { ORDER_STATUSES } from '../../constants/orderStatus';
 import AppButton from '../common/AppButton';
 import ConfirmDialog from '../common/ConfirmDialog';
@@ -11,6 +12,8 @@ export default function OrderStatusManager({
   onUpdate,
   loading = false,
 }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const [pendingStatus, setPendingStatus] = useState(null);
 
   const selectedStatus =
@@ -84,7 +87,7 @@ export default function OrderStatusManager({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   label: {
     ...typography.bodySmall,
     color: colors.textSecondary,

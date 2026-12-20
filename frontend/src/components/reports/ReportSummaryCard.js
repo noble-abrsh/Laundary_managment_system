@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing, typography } from '../../constants/theme';
+import { radius, spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 import AppCard from '../common/AppCard';
 
 export default function ReportSummaryCard({
@@ -9,7 +10,10 @@ export default function ReportSummaryCard({
   unavailable = false,
   detail,
   tone = 'primary',
+  onPress,
 }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const toneStyles = {
     primary: {
       backgroundColor: colors.primaryLight,
@@ -37,6 +41,7 @@ export default function ReportSummaryCard({
   return (
     <AppCard
       accessibilityLabel={`${label}: ${unavailable ? 'Unavailable' : value}`}
+      onPress={onPress}
       style={styles.card}
       contentStyle={styles.content}
     >
@@ -65,7 +70,7 @@ export default function ReportSummaryCard({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   card: {
     flexBasis: '48%',
     flexGrow: 1,

@@ -2,12 +2,12 @@ import React, { useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   RefreshControl,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ErrorMessage,
   LoadingIndicator,
@@ -19,14 +19,20 @@ import {
   SummaryCard,
 } from '../../components/dashboard';
 import useDashboard from '../../hooks/useDashboard';
-import { colors, spacing, typography } from '../../constants/theme';
+import { spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function DashboardScreen({
   onAddCustomer,
   onCreateOrder,
   onViewOrders,
+  onViewCustomers,
+  onViewOrdersByStatus,
+  onViewRevenue,
   onViewOrder,
 }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const { statistics, loading, refreshing, error, date, load, refresh } =
     useDashboard();
 
@@ -74,26 +80,31 @@ export default function DashboardScreen({
             <View style={styles.cardGrid}>
               <SummaryCard
                 label="Total customers"
+                onPress={onViewCustomers}
                 tone="primary"
                 value={statistics.totalCustomers}
               />
               <SummaryCard
                 label="Total orders"
+                onPress={onViewOrders}
                 tone="primary"
                 value={statistics.totalOrders}
               />
               <SummaryCard
                 label="Pending orders"
+                onPress={() => onViewOrdersByStatus?.('pending')}
                 tone="warning"
                 value={statistics.pendingOrders}
               />
               <SummaryCard
                 label="Completed orders"
+                onPress={() => onViewOrdersByStatus?.('completed')}
                 tone="success"
                 value={statistics.completedOrders}
               />
               <SummaryCard
                 label="Canceled orders"
+                onPress={() => onViewOrdersByStatus?.('canceled')}
                 tone="danger"
                 value={statistics.canceledOrders}
               />
@@ -112,6 +123,7 @@ export default function DashboardScreen({
               <SummaryCard
                 detail="Order revenue for today"
                 label="Daily revenue"
+                onPress={() => onViewRevenue?.(date)}
                 tone="primary"
                 value={
                   statistics.dailyRevenue === null
@@ -172,7 +184,7 @@ export default function DashboardScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.background,

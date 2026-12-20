@@ -1,22 +1,25 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, spacing, typography } from '../../constants/theme';
+import { spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 import AppCard from '../common/AppCard';
 import StatusBadge from '../common/StatusBadge';
 
 export default function OrderCard({ order, onPress }) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const price = Number(order.total_price);
 
 
   return (
     <AppCard
-      accessibilityLabel={`View order ${order.id}`}
+      accessibilityLabel={`View order ${order.order_id}`}
       onPress={onPress}
       style={styles.card}
     >
       <View style={styles.header}>
         <View style={styles.identity}>
-          <Text style={styles.orderId}>Order #{order.id}</Text>
+          <Text style={styles.orderId}>Order #{order.order_id}</Text>
           <Text style={styles.customer}>{order.customer_name}</Text>
         </View>
         <StatusBadge status={order.status} />
@@ -41,7 +44,7 @@ export default function OrderCard({ order, onPress }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   card: {
     marginBottom: spacing.md,
   },

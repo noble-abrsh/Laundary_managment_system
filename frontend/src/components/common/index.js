@@ -6,3 +6,4 @@ export { default as SearchBar } from './SearchBar';
 export { default as LoadingIndicator } from './LoadingIndicator';
 export { default as ErrorMessage } from './ErrorMessage';
 export { default as ConfirmDialog } from './ConfirmDialog';
+export { default as ThemeToggle } from './ThemeToggle';
